@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: stitchtrack-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-stitchtrack}
+      POSTGRES_USER: ${POSTGRES_USER:-stitchtrack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stitchtrack_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - stitchtrack_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-stitchtrack} -d ${POSTGRES_DB:-stitchtrack}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    container_name: stitchtrack-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-stitchtrack}:${POSTGRES_PASSWORD:-stitchtrack_dev_password}@postgres:5432/${POSTGRES_DB:-stitchtrack}
+      SECRET_KEY: ${SECRET_KEY:-dev-docker-secret-key-change-in-production-32chars}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+      CORS_ORIGINS: http://localhost:5173,http://localhost:4173
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:notifications@stitchtrack.local}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ml/artifacts:/app/ml/artifacts
+      - ./uploads:/app/uploads
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    container_name: stitchtrack-web
+    depends_on:
+      - api
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000/api/v1
+      VITE_APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+    ports:
+      - "5173:80"
+
+volumes:
+  stitchtrack_pgdata:

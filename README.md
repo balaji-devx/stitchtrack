@@ -1,52 +1,55 @@
 # StitchTrack
 ## Intelligent Garment Production & Resource Optimisation
 
-StitchTrack is a garment-production coordination system with two responsive web experiences:
+StitchTrack is a modular garment-production management and scheduling optimisation platform with two separate responsive web interfaces:
 
-1. **Manufacturer operations app** — manages company offerings, customer order requests, production phases, workers, machines, and deadline-focused production scheduling.
-2. **Customer mobile web app** — lets customers browse a manufacturer's listed offerings, submit an order request, and track an accepted order through production.
+1. **Manufacturer Operations Application** — manages company offerings, incoming order requests, customer directory, confirmed orders, configurable production phases, production board, worker skills/availability, machine capabilities/downtime, ML task-duration estimation, and OR-Tools CP-SAT schedule optimisation with human approval.
+2. **Customer Mobile Web Application** — allows customers to browse active garment offerings, submit order requests, track confirmed orders (current phase, timeline, allocated machines for their own order, and estimated completion date), and receive Web Push notifications on customer-visible phase transitions.
 
-The central technical capability is a manufacturer-side intelligence engine that learns production-time patterns and recommends how to allocate machines and workers so orders can meet their deadlines.
+**Scope Boundary:** StitchTrack does not calculate, store, or process pricing, quotations, invoices, payments, inventory, payroll, CCTV, or IoT telemetry. Customers and manufacturers discuss pricing directly outside the application.
 
-> Current stage: functional scope definition. Functionality and page structure are being finalised before CSS, visual design, and detailed UI implementation.
+## Technology Stack
 
-## Customer experience
+- **Frontend:** React 18, TypeScript (strict), Vite, React Router, TanStack Query, React Hook Form, Zod, Web Push API + Service Worker.
+- **Backend:** Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, Argon2 (`argon2-cffi`), JWT (`pyjwt`), Scikit-learn, Google OR-Tools CP-SAT, PyWebPush.
+- **Database:** PostgreSQL 16 (UTC storage, `Asia/Kolkata` display timezone by default).
 
-- Browse the manufacturer's active product/service list.
-- Submit an order request using the information required for that offering.
-- Contact the manufacturer directly, outside StitchTrack, to discuss and agree on pricing.
-- Once the manufacturer confirms the order, track its current production phase.
-- See the machines allocated to that order and its estimated completion date.
-- Receive a push notification whenever the order moves to another customer-visible production phase.
+## Project Structure
 
-**StitchTrack does not handle pricing, quotations, invoices, or payments.** It is not an e-commerce checkout application.
+```text
+STITCHTRACK/
+├── apps/
+│   ├── api/          # FastAPI backend, SQLAlchemy models, Alembic migrations, ML, OR-Tools, tests
+│   └── web/          # React + TypeScript PWA frontend
+├── ml/               # Standalone ML dataset schemas, training, evaluation, and artifacts
+├── scripts/          # PowerShell setup, dev startup, database, and test scripts
+├── infra/            # Dockerfiles and Nginx configuration
+└── docs/             # Architecture, schema, API, ML, optimisation, notification, setup & test docs
+```
 
-## Manufacturer experience
+## Quick Start (Windows PowerShell)
 
-- Maintain the company's list of available garment types/services and request requirements.
-- Review customer order requests and manage customer/order records.
-- Configure production phases and move orders through those phases.
-- Maintain worker skills, availability, and workload.
-- Maintain machine capabilities, availability, and downtime.
-- Use the trained production model and scheduling optimiser to estimate work duration and recommend worker/machine allocations and a production sequence against a target deadline.
-- Review, edit, approve, or reject optimisation recommendations.
-
-## Core order flow
-
-Customer browses company list → submits order request → customer and manufacturer discuss pricing directly outside the system → manufacturer confirms the order → manufacturer plans production → work moves through configured phases → customer receives a push notification at every phase transition → customer sees current phase, allocated machines, and estimated completion.
+1. Run one-time setup (creates `.env`, Python 3.12 `.venv`, installs frontend deps, starts PostgreSQL, migrates, and seeds dev data):
+   ```powershell
+   .\scripts\setup.ps1
+   ```
+2. Start PostgreSQL, FastAPI (`http://localhost:8000`), and Vite (`http://localhost:5173`):
+   ```powershell
+   .\scripts\dev.ps1
+   ```
+3. Run all backend and frontend automated tests plus production build:
+   ```powershell
+   .\scripts\test.ps1
+   ```
 
 ## Documentation
 
-- [Functional scope and page map](docs/FUNCTIONAL_SCOPE.md)
-
-## Technology direction (provisional)
-
-Proposed baseline: React + TypeScript for the responsive web application, PWA capabilities and Web Push for customer notifications, FastAPI for the backend, PostgreSQL for operational data, a trained ML model for production-time estimation, and a constraint-based optimisation engine for worker/machine scheduling. Final libraries, model choice, hosting, and deployment will be recorded during architecture setup.
-
-## Scope boundaries
-
-No in-app pricing or payments, inventory management, CCTV, machine sensors/IoT, payroll, customer chat, customer-visible worker details, or unrelated ERP features in the current scope. Machine and worker operational data is maintained by manufacturer staff; the customer sees only the machine allocation for their own confirmed order.
-
-## Status
-
-The repository contains the functional baseline. Implementation begins after this scope is reviewed and frozen.
+- [Functional Scope & Page Map](docs/FUNCTIONAL_SCOPE.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
+- [API Documentation](docs/API_DOCUMENTATION.md)
+- [ML Duration Estimation](docs/ML_DOCUMENTATION.md)
+- [Scheduling Optimisation](docs/OPTIMISATION_DOCUMENTATION.md)
+- [Push Notifications](docs/NOTIFICATION_DOCUMENTATION.md)
+- [Development Setup](docs/DEVELOPMENT_SETUP.md)
+- [Testing Guide](docs/TESTING.md)

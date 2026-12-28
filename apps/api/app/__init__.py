@@ -1,0 +1,1 @@
+"""StitchTrack Backend Application Package."""

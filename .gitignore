@@ -1,0 +1,40 @@
+# Environments and secrets
+.env
+.env.*
+!.env.example
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+*.sqlite
+*.db
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+coverage/
+
+# ML runtime artifacts (keep .gitkeep and documented model registry metadata if needed)
+ml/artifacts/*
+!ml/artifacts/.gitkeep
+ml/data/*
+!ml/data/.gitkeep
+
+# Local uploads & scratch
+uploads/
+logs/
+.postgres-local/
+.DS_Store
+Thumbs.db
